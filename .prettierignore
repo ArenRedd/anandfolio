@@ -6,3 +6,8 @@ pnpm-lock.yaml
 
 # Knowledge graph output (gitignored, but keep prettier off it locally too)
 graphify-out/
+
+# Standalone generated interactive architecture explorer and SVG banner
+public/architecture.html
+architecture.html
+docs/architecture.svg

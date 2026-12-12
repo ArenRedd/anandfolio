@@ -18,7 +18,31 @@
 
 ---
 
+## Demo Walkthrough
+
+<p align="center">
+  <img src="docs/demo.gif" alt="anandfolio Live Walkthrough" width="820" />
+</p>
+
+---
+
+## Architecture
+
+> **Interactive Architecture:** Click the diagram below to open the [live interactive architecture explorer](https://anandram.me/architecture.html), or read [`architecture.md`](architecture.md) for the full 8-component breakdown.
+
+<p align="center">
+  <a href="https://anandram.me/architecture.html">
+    <img src="docs/architecture.svg" alt="anandfolio Interactive Architecture Diagram" width="100%" />
+  </a>
+</p>
+
+---
+
 ## About
+
+<p align="center">
+  <img src="https://media.giphy.com/media/077i6AULCXc0FKTj9s/giphy.gif" alt="Cybersecurity & Cloud Architecture Vibe" width="380" />
+</p>
 
 A minimal dark personal portfolio: near-black canvas, one blue accent family, flat bordered cards, and an ambient aurora-and-beams background. Every project card carries an animated SVG cover scene that shows how that project actually works. Built as a single-page scroll application with strict TypeScript, sections loaded near the viewport, data validation, and a persisted Full/Reduced motion preference.
 
@@ -173,6 +197,11 @@ src/
 ├── App.tsx                            # Stable Lenis root + viewport-deferred section boundaries
 ├── index.tsx                          # Entry point
 └── index.css                          # Tailwind theme tokens + component classes
+docs/
+├── architecture.svg                   # Animated 8-component architecture diagram banner
+└── demo.gif                           # Recorded portfolio & Cmd+K walkthrough
+public/architecture.html               # Interactive explorer deployed to /architecture.html
+architecture.md                        # Component & flow architecture reference
 ```
 
 ---
