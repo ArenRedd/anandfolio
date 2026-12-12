@@ -15,6 +15,7 @@ import { getSectionCopy } from "@data/sections";
 import { getUiCopy } from "@data/ui";
 import { fillTemplate } from "@utils/fillTemplate";
 import DesktopNav from "./DesktopNav";
+import VersionsMenu from "@components/ui/VersionSwitcher/VersionsMenu";
 
 const COPY = getUiCopy().nav;
 const CONTACT_LABEL = fillTemplate(COPY.navigate_label, {
@@ -148,6 +149,7 @@ const NavBar = ({
                      <ScanEye size={14} aria-hidden="true" />
                      <span>{COPY.notes}</span>
                   </button>
+                  <VersionsMenu />
                   <button
                      type="button"
                      onClick={() => setPaletteOpen(true)}

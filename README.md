@@ -248,6 +248,32 @@ The floating control at the bottom-left toggles between two persisted modes: **F
 
 ---
 
+## How to add a new portfolio
+
+The **Versions** switcher (nav dropdown, mobile sheet, Ctrl+K palette entries, and the lazy-loaded 3D sphere / grid overlay) is driven by one registry in [`src/data/portfolios.ts`](src/data/portfolios.ts).
+
+1. Place a same-origin screenshot in `public/portfolio-shots/<id>.png` (used by the WebGL atlas and grid fallback).
+2. Append one entry to `portfolios` in [`src/data/portfolios.ts`](src/data/portfolios.ts):
+
+```ts
+{
+   id: "example",
+   name: "Example",
+   desc: "Short tagline",
+   url: "https://example.anandram.me",
+   accent: "#3b82f6",
+   icon: "sparkles", // sparkles | terminal | orbit | id-card | clapperboard | shield
+   shot: "/portfolio-shots/example.png",
+   key: "7", // shortcut key "1"-"9"
+}
+```
+
+3. Keep `site/portfolios.js` in [`nvim-portfolio`](https://github.com/ArenRedd/nvim-portfolio) in sync with the same entry.
+
+No edits are needed to navigation, Ctrl+K command palette, or the overlay components; once 4 or more entries exist, the "See all" overlay option renders automatically.
+
+---
+
 ## Deployment
 
 Automated via GitHub Actions CI/CD pipeline (all actions pinned to SHA hashes):

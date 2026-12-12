@@ -14,6 +14,7 @@ import BackToTop from "@components/ui/BackToTop";
 import MotionPreferenceControl from "@components/ui/MotionPreferenceControl";
 import CommandPaletteHost from "@components/ui/CommandPalette/CommandPaletteHost";
 import AnnotationsHost from "@components/ui/Annotations/AnnotationsHost";
+import VersionsHost from "@components/ui/VersionSwitcher/VersionsHost";
 import { BreakpointProvider } from "@hooks/BreakpointProvider";
 import { MotionPreferenceProvider } from "@hooks/MotionPreferenceProvider";
 import { SectionNavigationProvider } from "@hooks/SectionNavigationProvider";
@@ -140,6 +141,7 @@ const AppContent = () => {
                   <MotionPreferenceControl />
                   <CommandPaletteHost />
                   <AnnotationsHost />
+                  <VersionsHost />
                </div>
             </ErrorBoundary>
          </SectionNavigationProvider>

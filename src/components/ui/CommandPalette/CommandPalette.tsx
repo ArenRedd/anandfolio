@@ -8,6 +8,7 @@ import {
    FileText,
    FolderGit2,
    Hash,
+   Layers,
    ScanEye,
    Sparkles,
    UserPlus,
@@ -15,13 +16,17 @@ import {
 import { NAV_SECTIONS } from "@/constants/sections";
 import { getContactOptions } from "@data/contact";
 import { getResumeUrl, getSocialProfiles } from "@data/personal";
+import { portfolios } from "@data/portfolios";
 import { getFeaturedProjects } from "@data/projects";
 import { getUiCopy } from "@data/ui";
 import useMotionPreference from "@hooks/useMotionPreference";
 import useSectionNavigation from "@hooks/useSectionNavigation";
 import { setPaletteOpen } from "@utils/paletteState";
 import { toggleAnnotations, useAnnotationsOn } from "@utils/annotationsState";
+import { goTo } from "@utils/versionNavigation";
+import { openVersionsOverlay } from "@utils/versionUiState";
 import { fillTemplate } from "@utils/fillTemplate";
+import PortfolioIcon from "@components/ui/VersionSwitcher/PortfolioIcon";
 import "./command-palette.css";
 
 /* Cmd/Ctrl+K palette, styled as a shell: every row reads as the command you
@@ -158,6 +163,31 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                      onSelect={() => go(id)}
                   />
                ))}
+            </Command.Group>
+
+            <Command.Group heading="Versions" className="palette-group">
+               {portfolios.map((portfolio) => (
+                  <Row
+                     key={portfolio.id}
+                     value={`switch to ${portfolio.name} ${portfolio.desc} ${portfolio.id} ${portfolio.key}`}
+                     command={`Switch to ${portfolio.name}`}
+                     hint={portfolio.desc}
+                     icon={<PortfolioIcon name={portfolio.icon} size={14} />}
+                     onSelect={() => goTo(portfolio)}
+                  />
+               ))}
+               {portfolios.length >= 4 && (
+                  <Row
+                     value="switch see all versions gallery sphere grid"
+                     command="See all versions"
+                     hint="Interactive overview"
+                     icon={<Layers size={14} />}
+                     onSelect={() => {
+                        close();
+                        openVersionsOverlay();
+                     }}
+                  />
+               )}
             </Command.Group>
 
             <Command.Group

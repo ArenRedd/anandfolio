@@ -1,9 +1,11 @@
 import { memo, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, Layers, X } from "lucide-react";
 import { TEXT_SECONDARY, GLASS_BORDER, DURATION } from "@/constants/theme";
 import useFocusTrap from "@hooks/useFocusTrap";
 import useScrollLock from "@hooks/useScrollLock";
+import { useCurrentPortfolio } from "@data/portfolios";
+import { setVersionsDropdownOpen } from "@utils/versionUiState";
 import { getUiCopy } from "@data/ui";
 import { fillTemplate } from "@utils/fillTemplate";
 
@@ -30,6 +32,7 @@ const MobileMenu = ({
    onClose,
 }: MobileMenuProps) => {
    const panelRef = useFocusTrap<HTMLDivElement>(open);
+   const currentPortfolio = useCurrentPortfolio();
    useScrollLock(open);
 
    // Skips an Escape a layer above (the palette) already handled, so one press
@@ -179,6 +182,31 @@ const MobileMenu = ({
                            </motion.button>
                         );
                      })}
+                     <button
+                        type="button"
+                        data-versions-trigger
+                        onClick={() => {
+                           onClose();
+                           setVersionsDropdownOpen(true);
+                        }}
+                        className="mobile-nav-link"
+                        style={{ marginTop: 8 }}
+                     >
+                        <span className="mobile-nav-number" aria-hidden="true">
+                           <Layers size={13} />
+                        </span>
+                        <span>
+                           Versions
+                           {currentPortfolio
+                              ? ` (${currentPortfolio.name})`
+                              : ""}
+                        </span>
+                        <ArrowRight
+                           size={16}
+                           className="action-arrow"
+                           aria-hidden="true"
+                        />
+                     </button>
                   </div>
                </motion.div>
             </motion.div>
