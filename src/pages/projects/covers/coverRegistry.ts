@@ -42,6 +42,7 @@ const COVER_BY_ID: Record<number, ProjectCover> = {
    5: { kind: "scene", Scene: GraphScene }, // TOR-UNVEIL: Network Forensics & Deanonymization
    6: { kind: "scene", Scene: GateScene }, // Enterprise Secure Company Network Architecture
    12: { kind: "scene", Scene: AgentCoreScene }, // K3s AI Agent Platform
+   13: { kind: "scene", Scene: BrainScene }, // AI Web Page Summarizer
 
    // Community: Autonomous Agents & Research Blog
    7: { kind: "scene", Scene: BrainScene }, // Hermes Agent Expert Knowledge Skill

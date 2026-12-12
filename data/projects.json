@@ -256,6 +256,46 @@
          },
          "github": "https://github.com/ArenRedd/k3s-ai-agent-platform",
          "live": ""
+      },
+      {
+         "id": 13,
+         "title": "AI Web Page Summarizer",
+         "description": "Full-stack web page summarization app pairing an SSRF-hardened FastAPI scraping pipeline and Groq/NVIDIA NIM inference with a zero-build Glass Iris chat dashboard.",
+         "date": "December 2026",
+         "status": "complete",
+         "tools_tech": [
+            "Python",
+            "FastAPI",
+            "httpx",
+            "BeautifulSoup4",
+            "Groq SDK",
+            "NVIDIA NIM",
+            "HTML",
+            "CSS",
+            "JavaScript",
+            "Render",
+            "Vercel"
+         ],
+         "features": [
+            "SSRF-protected async httpx fetcher resolving DNS and blocking private, loopback, link-local, reserved IPs, embedded credentials, and non-web ports across up to 5 redirects",
+            "Clean HTML extraction via BeautifulSoup + lxml prioritizing <article> and <main>, stripping boilerplate tags, detecting bot/JS challenges, and enforcing a 2 MB size cap",
+            "Grounded AI summarization via the Groq Python SDK (llama-3.3-70b-versatile) with optional NVIDIA NIM fallback, producing a 2-3 sentence overview and key bullet takeaways",
+            "Per-IP sliding-window rate limiter (10 req/min), transient upstream HTTP retries, and an in-memory 10-minute TTL summary cache to preserve free API quotas",
+            "Single-file Glass Iris dashboard (plain HTML, CSS, vanilla JS) featuring a seamless looping glass orb, Web Animations API timeline, and 45s cold-start timeout handling"
+         ],
+         "case_study": {
+            "problem": "Raw webpage scraping often pulls noisy navigation and footer chrome into LLM prompts while exposing servers to SSRF attacks against internal or cloud-metadata IPs.",
+            "built": "Built a FastAPI backend with manual redirect SSRF validation, resilient content extraction, TTL caching, and a single-file Glass Iris UI deployed across Render and Vercel.",
+            "decisions": [
+               "Handled redirects manually with follow_redirects=False so every hop undergoes DNS resolution and IP allowlist verification before connecting",
+               "Prioritized <article> and <main> extraction and added bot-challenge detection to return actionable 422 errors instead of summarizing login or CAPTCHA walls",
+               "Added a bounded 10-minute in-memory TTL cache and per-IP rate limiting to protect free-tier inference quotas",
+               "Embedded a 4-second seamless glass orb loop and Web Animations timeline in a single-file zero-build frontend for instant Vercel delivery"
+            ],
+            "outcome": "Deployed production API on Render and frontend on Vercel at summarize.anandram.me with 26/26 automated backend tests passing."
+         },
+         "github": "https://github.com/ArenRedd/ai-web-summarizer",
+         "live": "https://summarize.anandram.me"
       }
    ],
    "collaborative_projects": [],
