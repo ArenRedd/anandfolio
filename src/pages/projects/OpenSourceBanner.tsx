@@ -261,6 +261,8 @@ const OpenSourceBanner = () => {
       });
    }, [visibleGroups, sortBy]);
 
+   if (allRepos.length === 0) return null;
+
    return (
       <motion.div
          style={{ marginTop: 48 }}

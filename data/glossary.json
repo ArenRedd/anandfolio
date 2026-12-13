@@ -73,10 +73,5 @@
       "term": "MCP",
       "match": ["MCP"],
       "definition": "Model Context Protocol: an open standard that lets AI assistants call external tools and data through one common interface."
-   },
-   {
-      "term": "aws-samples",
-      "match": ["aws-samples"],
-      "definition": "The official AWS GitHub organization for example code that AWS reviews and publishes for customers to reuse."
    }
 ]

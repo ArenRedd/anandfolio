@@ -1,19 +1,10 @@
-import {
-   Bot,
-   Brain,
-   Code,
-   Handshake,
-   Network,
-   ShieldCheck,
-   Workflow,
-} from "lucide-react";
+import { Bot, Brain, Code, Network, ShieldCheck, Workflow } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ServiceKey } from "@/types";
 import { BLUE_LIGHT, BLUE_PALE, SKY } from "@/constants/theme";
 
 /** Title icon per stable services.json `key`. */
 export const SERVICE_ICONS: Record<ServiceKey, LucideIcon> = {
-   "forward-deployed": Handshake,
    "landing-zones": ShieldCheck,
    "iac-cicd": Workflow,
    "cloud-networking": Network,
@@ -52,6 +43,6 @@ export const ART_LABEL_PX = 8;
 /* The lead card's canvas is twice as wide, so its scene reads left to right
    across the full-row card and fills the phone strip. */
 export const ART_CANVAS_WIDE = 160;
-const WIDE_ART: ReadonlySet<ServiceKey> = new Set(["forward-deployed"]);
+const WIDE_ART: ReadonlySet<ServiceKey> = new Set();
 export const isWideArt = (key: ServiceKey) => WIDE_ART.has(key);
 export const ART_COLUMN_WIDE = ART_CANVAS_WIDE * ART_SCALE_DESKTOP + 32;

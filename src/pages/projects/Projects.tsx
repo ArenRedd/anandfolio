@@ -36,7 +36,6 @@ import {
 import { FILTERS, filterLabel } from "./projectConstants";
 import type { ProjectWithCategory } from "./projectConstants";
 import ProjectGrid from "./ProjectGrid";
-import OpenSourceBanner from "./OpenSourceBanner";
 import ProjectModal from "./ProjectModal";
 import "./projects.css";
 
@@ -401,9 +400,6 @@ const Projects = () => {
                   </button>
                </motion.div>
             )}
-
-            {/* Open Source Contributions Banner */}
-            <OpenSourceBanner />
          </div>
 
          <ProjectModal project={selectedProject} onClose={handleCloseProject} />

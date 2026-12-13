@@ -1,18 +1,5 @@
 [
    {
-      "id": 7,
-      "key": "forward-deployed",
-      "title": "Forward Deployed Engineering",
-      "list": [
-         "Embedded with customer teams as the DevOps lead",
-         "End-to-end delivery, from design to deployment",
-         "Customer requirements to tested Terraform modules",
-         "Enterprise and financial services engagements",
-         "Three solutions published under aws-samples",
-         "Internal tech talks on Terraform testing and GitOps"
-      ]
-   },
-   {
       "id": 1,
       "key": "landing-zones",
       "title": "Landing Zones & Cloud Governance",
@@ -56,8 +43,7 @@
          "SageMaker pipelines behind hard quality gates",
          "Drift and fairness alarms trigger retraining",
          "Blue-green endpoints with automatic rollback",
-         "Bedrock Guardrails and optional A2I review",
-         "Pipeline published as a solution on aws-samples"
+         "Bedrock Guardrails and optional A2I review"
       ]
    },
    {
@@ -66,10 +52,8 @@
       "title": "AI Agents & Developer Tooling",
       "list": [
          "MCP servers for Bedrock, tax filing, memory",
-         "A 16-plugin Claude Code marketplace",
          "AI-DLC: CLAUDE.md, skills, hooks, subagents",
-         "Spec-driven design with Kiro, Claude Code",
-         "skillcheck: Agent Skills conformance on npm"
+         "Spec-driven design with Kiro, Claude Code"
       ]
    },
    {

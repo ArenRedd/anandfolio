@@ -121,7 +121,7 @@ import {
    KeyRound,
    Upload,
    Waypoints,
-   Rocket,
+   // Lucide icon fallback for non-brand categories
 } from "lucide-react";
 
 interface IconProps {
@@ -289,7 +289,6 @@ const SKILL_ICONS: Record<string, SkillIcon> = {
    Adaptability: { Icon: Shuffle, color: BLUE },
 
    // Areas of interest
-   "Forward Deployed Engineering": { Icon: Rocket, color: BLUE },
    "Full-Stack Development": { Icon: Layers, color: BLUE },
    "AI/ML Engineering": { Icon: Brain, color: BLUE },
    "DevOps & Cloud": { Icon: Cloud, color: BLUE },

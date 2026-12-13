@@ -186,29 +186,16 @@ export interface Highlight {
    derived_from?: "aws_samples" | "tfc_ambassador" | "leetcode_peak";
 }
 
-export interface ImpactStats {
-   clients_served: string;
-   clients_note: string;
-   years_at_aws: string;
-}
-
-/** Stats band groups, each headed by a dashed rule. */
-type StatsGroupKey =
-   "highlights" | "impact" | "delivery" | "open_source" | "competitive";
+/** Headline impact figures are disabled when empty. */
+type StatsGroupKey = "highlights" | "delivery" | "open_source" | "competitive";
 
 /** Derived Stats band tiles; their values are computed from data/. */
 export type StatsTileKey =
-   | "clients_served"
-   | "years_at_aws"
    | "speaker_certs"
-   | "talks"
    | "projects"
    | "certifications"
    | "badges"
    | "podium"
-   | "merged_prs"
-   | "stars"
-   | "repos"
    | "answers"
    | "leetcode_rating"
    | "problems_solved"
@@ -220,12 +207,6 @@ export type StatsTileKey =
 interface StatTileCopy {
    label: string;
    note?: string;
-}
-
-/** The merged-PRs tile swaps its note when some merges are credited commits. */
-interface MergedPrsTileCopy extends StatTileCopy {
-   note_coauthored_one: string;
-   note_coauthored_many: string;
 }
 
 /** A platform card's name, which the machine view reuses. */
@@ -255,14 +236,8 @@ interface CalendarCopy {
    contributions_many: string;
 }
 
-/** GitHub card copy; `{days}` and `{date}` are filled from the weekly sync. */
+/** GitHub card copy. */
 interface GitHubCardCopy extends PlatformCopy {
-   contributions: string;
-   pull_requests: string;
-   longest_streak: string;
-   streak_value: string;
-   updated: string;
-   languages: string;
    /** Profile link's accessible name; `{username}` is the GitHub handle. */
    profile_label: string;
    calendar: CalendarCopy;
@@ -298,10 +273,8 @@ interface PlatformsCopy {
 /** personal.json `stats`: the Stats band's headings and tile copy, plus the
  *  platform cards below it. */
 export interface StatsCopy {
-   headings: Record<StatsGroupKey, string>;
-   tiles: Record<StatsTileKey, StatTileCopy> & {
-      merged_prs: MergedPrsTileCopy;
-   };
+   headings: Record<Exclude<StatsGroupKey, "impact">, string>;
+   tiles: Record<StatsTileKey, StatTileCopy>;
    platforms: PlatformsCopy;
 }
 
@@ -415,7 +388,6 @@ export interface SkillsFile extends SkillsData {
 /** Stable service id: picks the card's icon and canvas, so the title stays
  *  free to change. validate-data.js checks it against ServiceAnimation. */
 export type ServiceKey =
-   | "forward-deployed"
    | "landing-zones"
    | "iac-cicd"
    | "cloud-networking"
@@ -528,7 +500,7 @@ export interface SectionCopyMap extends Record<string, SectionCopy> {
       filters: Record<ProjectFilter, string>;
       card: { spotlight: string; evidence_label: string };
       project_status: Record<ProjectStatus, string>;
-      evidence: { aws: string; live: string; source: string };
+      evidence: { live: string; source: string };
       /** Open source banner group labels, by PR or discussion status. */
       open_source: Record<
          OpenSourceContribution["status"] | CommunityDiscussion["status"],
@@ -652,7 +624,6 @@ export interface UiCopy {
    };
    footer: {
       copyright: string;
-      disclaimer: string;
       site: string;
       site_label: string;
       social: string;

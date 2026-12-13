@@ -36,33 +36,10 @@ const clean = (value) =>
 // The site drops the leading emoji token from each about line.
 const stripLeadToken = (text) => clean(String(text).replace(/^\S+\s/, ""));
 
-// Fallback label for a data key: "clients_served" -> "Clients served". Keys
-// that read badly alone take their label from data/ instead.
+// Fallback label for a data key.
 const titleCase = (key) => {
    const words = key.replaceAll("_", " ");
    return words[0].toUpperCase() + words.slice(1);
-};
-
-// Each key reads its Stats tile label (personal.stats), so the two surfaces
-// cannot drift; personal.impact_labels can override one for the machine view.
-const impactLabel = (key, personal) => {
-   const label =
-      personal.impact_labels?.[key] ?? personal.stats?.tiles?.[key]?.label;
-   return label ? clean(label) : titleCase(key);
-};
-
-// personal.impact as "Label: value" lines; clients_note rides on clients_served.
-const impactLines = (personal) => {
-   const impact = personal.impact ?? {};
-   return Object.entries(impact)
-      .filter(([key]) => key !== "clients_note")
-      .map(([key, value]) => {
-         const note =
-            key === "clients_served" && impact.clients_note
-               ? ` (${clean(impact.clients_note)})`
-               : "";
-         return `- ${impactLabel(key, personal)}: ${clean(value)}${note}`;
-      });
 };
 
 // The site's section headings (data/sections.json) in page order, each
@@ -138,10 +115,6 @@ function projectLine(project, { long }) {
    const head = [
       `**${clean(project.title)}**`,
       project.date && `(${clean(project.date)})`,
-      // Skip the marker when the description already opens with it.
-      project.organization === "aws-samples" &&
-         !project.description?.startsWith("Published as a solution") &&
-         "- Published as a solution under aws-samples",
    ]
       .filter(Boolean)
       .join(" ");
@@ -197,13 +170,10 @@ const aboutBlock = (personal) => [
    "",
 ];
 
-const impactBlock = (personal) => [
-   "## Impact",
-   "",
-   ...impactLines(personal),
-   ...highlightLines(personal.highlights),
-   "",
-];
+const impactBlock = (personal) => {
+   const items = highlightLines(personal.highlights);
+   return items.length ? ["## Impact", "", ...items, ""] : [];
+};
 
 function engagementLines(project) {
    const date = project.date ? ` (${clean(project.date)})` : "";
@@ -300,11 +270,11 @@ function openSourceBlock(projects) {
       (item) =>
          `- ${clean(item.repo)}: [${clean(item.title)}](${item.url}) (${clean(item.status)})`,
    );
+   if (prs.length === 0 && answers.length === 0) return [];
    return [
       "## Open source contributions",
       "",
-      ...prs,
-      "",
+      ...(prs.length ? [...prs, ""] : []),
       ...(answers.length ? ["### Community answers", "", ...answers, ""] : []),
    ];
 }
@@ -343,7 +313,8 @@ const platformLine =
          .map(platformFact)
          .join(", ");
       const name = platforms?.[platform]?.label;
-      return `- ${link(name ? clean(name) : titleCase(platform), stats.url)}: ${facts}`;
+      const heading = link(name ? clean(name) : titleCase(platform), stats.url);
+      return facts ? `- ${heading}: ${facts}` : `- ${heading}`;
    };
 
 const achievementsBlock = ({ achievements, personal }) => [
@@ -435,30 +406,16 @@ function buildMarkdown(d) {
       "",
       ...contactLines(d),
       "",
-      clean(d.ui.footer.disclaimer),
-      "",
    ].join("\n");
 }
 
 function buildLlmsTxt(d) {
-   const { personal, projects, achievements, today } = d;
+   const { personal, achievements, today } = d;
    const activeCerts = (achievements.certifications ?? []).filter((c) =>
       isActive(c, today),
    );
-   const awsSamples = (projects.featured_projects ?? []).filter(
-      (p) => p.organization === "aws-samples",
-   );
-   const merged = (projects.open_source_contributions ?? []).filter(
-      (p) => p.status === "merged",
-   );
-   const mergedRepos = [...new Set(merged.map((p) => clean(p.repo)))];
    const facts = [
-      ...impactLines(personal),
       ...highlightLines(personal.highlights),
-      awsSamples.length > 0 &&
-         `- Solutions published under aws-samples: ${awsSamples.map((p) => clean(p.title)).join(", ")}`,
-      merged.length > 0 &&
-         `- Merged open source PRs: ${merged.length}, in ${mergedRepos.join(", ")}`,
       activeCerts.length > 0 &&
          `- Active certifications: ${activeCerts.map((c) => clean(c.name)).join(", ")}`,
    ].filter(Boolean);
@@ -488,8 +445,6 @@ function buildLlmsTxt(d) {
       "## Contact",
       "",
       ...contactLines(d),
-      "",
-      clean(d.ui.footer.disclaimer),
       "",
    ].join("\n");
 }

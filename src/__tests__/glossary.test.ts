@@ -43,10 +43,10 @@ describe("segmentGloss", () => {
          { at: 15, text: "OU", term: "OU" },
       ]);
       expect(marked("ROUTE MCPs Bedrocks")).toEqual([]);
-      expect(marked("DevOps/MLOps (aws-samples)")).toEqual([
+      expect(marked("DevOps/MLOps (Terraform)")).toEqual([
          { at: 0, text: "DevOps", term: "DevOps" },
          { at: 7, text: "MLOps", term: "MLOps" },
-         { at: 14, text: "aws-samples", term: "aws-samples" },
+         { at: 14, text: "Terraform", term: "Terraform" },
       ]);
    });
 

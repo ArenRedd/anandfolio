@@ -22,14 +22,9 @@
    "about": {
       "greeting": "👋 Hi, my name is Anandram.",
       "current_role": "💼 Cybersecurity student and cloud builder with a secure-by-design approach. Developing automated AWS architectures, incident response workflows, and containerized deployments.",
-      "specialization": "🚀 Cloud & DevOps: AWS Organizations (OU hierarchy, SCPs, Control Tower landing zone governance), Amazon SageMaker and Bedrock security, EventBridge, Docker, Linux, least-privilege IAM guardrails, MLOps model drift, and aws-samples patterns.",
+      "specialization": "🚀 Cloud & DevOps: AWS Organizations (OU hierarchy, SCPs, Control Tower landing zone governance), Amazon SageMaker and Bedrock security, EventBridge, Docker, Linux, least-privilege IAM guardrails, and MLOps model drift.",
       "education": "🎓 B.E. in Computer Science (Cybersecurity) at Arifa Institute of Technology (2025–2028). Diploma in Engineering (80%). AWS Certified Cloud Practitioner.",
       "competitive_programming": "🏆 15+ hackathon winner, AWS Student Builder Lead — $10K grant before final year, Cyber Club President — 500+ students, 15+ sessions, built curriculum"
-   },
-   "impact": {
-      "clients_served": "3",
-      "clients_note": "Financial services and enterprise customers",
-      "years_at_aws": "2+"
    },
    "highlights": [
       {
@@ -56,24 +51,14 @@
    "stats": {
       "headings": {
          "highlights": "Highlights",
-         "impact": "At AWS",
          "delivery": "Delivery & credentials",
          "open_source": "Open source",
          "competitive": "Competitive programming"
       },
       "tiles": {
-         "clients_served": { "label": "Customer engagements" },
-         "years_at_aws": {
-            "label": "Years at AWS",
-            "note": "Professional Services since 2024"
-         },
          "speaker_certs": {
             "label": "Speaker certifications",
             "note": "Associate and Senior"
-         },
-         "talks": {
-            "label": "Talks & AWS samples",
-            "note": "Presented or published at AWS"
          },
          "projects": {
             "label": "Projects shipped",
@@ -84,20 +69,6 @@
          "podium": {
             "label": "Podium finishes",
             "note": "{first} first, {second} second, {third} third"
-         },
-         "merged_prs": {
-            "label": "PRs merged upstream",
-            "note": "Across {repos} projects",
-            "note_coauthored_one": "Plus 1 co-authored fix",
-            "note_coauthored_many": "Plus {count} co-authored fixes"
-         },
-         "stars": {
-            "label": "GitHub stars",
-            "note": "Combined, projects merged into"
-         },
-         "repos": {
-            "label": "Projects contributed to",
-            "note": "{big} with 10k+ stars"
          },
          "answers": {
             "label": "Community answers",
@@ -124,12 +95,6 @@
          "link_label": "View",
          "github": {
             "label": "GitHub",
-            "contributions": "Contributions",
-            "pull_requests": "Pull requests",
-            "longest_streak": "Longest streak",
-            "streak_value": "{days} days",
-            "updated": "In the last year | updated {date}",
-            "languages": "Top languages by code size",
             "profile_label": "GitHub profile @{username}",
             "calendar": {
                "label": "Daily GitHub contributions over the last year",

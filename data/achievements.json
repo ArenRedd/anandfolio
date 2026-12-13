@@ -502,33 +502,7 @@
    "coding_platform_stats": {
       "github": {
          "username": "ArenRedd",
-         "url": "https://github.com/ArenRedd",
-         "contributions": 482,
-         "pull_requests": 64,
-         "longest_streak": 28,
-         "languages": [
-            {
-               "name": "Python",
-               "percent": 45.0
-            },
-            {
-               "name": "Shell",
-               "percent": 25.0
-            },
-            {
-               "name": "TypeScript",
-               "percent": 15.0
-            },
-            {
-               "name": "JavaScript",
-               "percent": 10.0
-            },
-            {
-               "name": "CSS",
-               "percent": 5.0
-            }
-         ],
-         "fetched": "2026-10-31"
+         "url": "https://github.com/ArenRedd"
       }
    }
 }

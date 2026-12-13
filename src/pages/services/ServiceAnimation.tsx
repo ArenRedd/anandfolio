@@ -5,7 +5,6 @@ import useFreezeAnimations from "@hooks/useFreezeAnimations";
 import useMotionPreference from "@hooks/useMotionPreference";
 import usePauseOffscreen from "@hooks/usePauseOffscreen";
 import useSceneClock from "@hooks/useSceneClock";
-import FdeAnim from "./animations/FdeAnim";
 import GovernanceAnim from "./animations/GovernanceAnim";
 import PipelineAnim from "./animations/PipelineAnim";
 import NetworkAnim from "./animations/NetworkAnim";
@@ -34,7 +33,6 @@ interface ServiceAnimationProps {
  * below, one per line, and fails on any service whose key this map lacks.
  */
 const ANIM_MAP: Record<ServiceKey, React.FC<{ color: string }>> = {
-   "forward-deployed": FdeAnim,
    "landing-zones": GovernanceAnim,
    "iac-cicd": PipelineAnim,
    "cloud-networking": NetworkAnim,

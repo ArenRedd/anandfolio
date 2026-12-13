@@ -1,10 +1,4 @@
-import type {
-   Highlight,
-   ImpactStats,
-   SiteConfig,
-   SocialProfile,
-   StatsCopy,
-} from "@/types";
+import type { Highlight, SiteConfig, SocialProfile, StatsCopy } from "@/types";
 import personalData from "../../data/personal.json";
 
 export const getName = (): string => personalData.name;
@@ -19,7 +13,6 @@ export const getAbout = (): Record<string, string> => personalData.about;
 export const getSocialProfiles = (): SocialProfile[] =>
    personalData.social_profiles;
 export const getGitHubUsername = (): string => personalData.contact.github;
-export const getImpact = (): ImpactStats => personalData.impact as ImpactStats;
 export const getHighlights = (): Highlight[] =>
    personalData.highlights as Highlight[];
 /** Stats band headings and tile copy, plus the platform cards' copy; notes

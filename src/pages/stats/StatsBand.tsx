@@ -6,11 +6,9 @@ import {
    getCodingPlatformStats,
    getLearningBadges,
 } from "@data/achievements";
-import { getExperience } from "@data/experience";
-import { getHighlights, getImpact, getStatsCopy } from "@data/personal";
+import { getHighlights, getStatsCopy } from "@data/personal";
 import {
    getCommunityDiscussions,
-   getOpenSourceContributions,
    getFeaturedProjects,
    getCollaborativeProjects,
    getOtherProjects,
@@ -40,17 +38,10 @@ interface Stat {
    note?: string;
 }
 
-// The repos tile note says "10k+"; keep the two in step.
-const BIG_REPO_STARS = 10_000;
-
 // Credly issuer names are long ("Amazon Web Services Training and
 // Certification", "AWS Worldwide Field Enablement"); the tiles need one word.
 const shortIssuer = (issuer: string) =>
    /amazon web services|^aws\b/i.test(issuer) ? "AWS" : issuer.split(" ")[0];
-
-/** 234448 -> "234k+", 442 -> "442". AnimatedCounter keeps "k+" as suffix. */
-const formatStars = (n: number): string =>
-   n >= 1000 ? `${Math.floor(n / 1000)}k+` : String(n);
 
 const StatTile = ({ stat, isMobile }: { stat: Stat; isMobile: boolean }) => (
    <motion.div
@@ -124,7 +115,7 @@ const StatsBand = () => {
    const { isMobile } = useBreakpoint();
    const { headings } = getStatsCopy();
 
-   const { impact, delivery, openSource, competitive } = useMemo(() => {
+   const { delivery, openSource, competitive } = useMemo(() => {
       // A tile's label and note come from the data; `values` fills the note.
       const { tiles } = getStatsCopy();
       const tile = (
@@ -149,20 +140,6 @@ const StatsBand = () => {
       const badgeNote = [...badgeIssuers]
          .map(([issuer, count]) => `${count} ${issuer}`)
          .join(", ");
-      const impactData = getImpact();
-
-      // Talks and published samples are tagged by `type` on the experience
-      // entries, so this count tracks the timeline instead of restating it.
-      // One generic line can stand for several talks (`count`).
-      const internal = getExperience().flatMap(
-         (job) => job.internal_contributions ?? [],
-      );
-      const speakingCount = internal
-         .filter((c) => c.type === "talk" || c.type === "publication")
-         .reduce((sum, c) => sum + (c.count ?? 1), 0);
-      const speakerCerts = getExperience()
-         .flatMap((job) => job.internal_achievements ?? [])
-         .filter((a) => /Speaker Certification/.test(a.title)).length;
 
       const projectCount =
          getFeaturedProjects().length +
@@ -178,36 +155,6 @@ const StatsBand = () => {
       const place = (n: string) =>
          podium.filter((a) => a.title.startsWith(n)).length;
 
-      // Open source: "merged" entries can be PRs or a credited commit, so the
-      // PR count is the strict figure and co-authored fixes are noted separately.
-      const oss = getOpenSourceContributions();
-      const merged = oss.filter((c) => c.status === "merged");
-      const mergedPrs = merged.filter((c) => c.url.includes("/pull/")).length;
-      const coAuthored = merged.length - mergedPrs;
-      // Repos with a merged entry only: an open or closed-unmerged PR is not
-      // a contribution the stars, repo count or 10k+ tally may claim.
-      const repoStars = new Map<string, number>();
-      for (const contribution of merged) {
-         if (!repoStars.has(contribution.repo)) {
-            repoStars.set(contribution.repo, contribution.stars);
-         }
-      }
-      const prsTile = tiles.merged_prs;
-      let mergedNote = fillTemplate(prsTile.note ?? "", {
-         repos: repoStars.size,
-      });
-      if (coAuthored === 1) mergedNote = prsTile.note_coauthored_one;
-      else if (coAuthored > 1)
-         mergedNote = fillTemplate(prsTile.note_coauthored_many, {
-            count: coAuthored,
-         });
-      const starsReached = [...repoStars.values()].reduce(
-         (sum, stars) => sum + stars,
-         0,
-      );
-      const bigRepos = [...repoStars.values()].filter(
-         (s) => s >= BIG_REPO_STARS,
-      ).length;
       const discussions = getCommunityDiscussions();
       const accepted = discussions.filter(
          (d) => d.status === "accepted",
@@ -226,15 +173,6 @@ const StatsBand = () => {
          solvedCount(gfg?.problems_solved);
 
       return {
-         impact: [
-            {
-               ...tile("clients_served", impactData.clients_served),
-               note: impactData.clients_note,
-            },
-            tile("years_at_aws", impactData.years_at_aws),
-            tile("speaker_certs", String(speakerCerts)),
-            tile("talks", String(speakingCount)),
-         ] satisfies Stat[],
          delivery: [
             tile("projects", String(projectCount), { featured: featuredCount }),
             {
@@ -265,15 +203,14 @@ const StatsBand = () => {
             }),
             tile("hard_solved", leetcode?.hard_solved ?? ""),
          ] satisfies Stat[],
-         openSource: [
-            { ...tile("merged_prs", String(mergedPrs)), note: mergedNote },
-            tile("stars", formatStars(starsReached)),
-            tile("repos", String(repoStars.size), { big: bigRepos }),
-            tile("answers", String(discussions.length), {
-               accepted,
-               helpful: discussions.length - accepted,
-            }),
-         ] satisfies Stat[],
+         openSource: discussions.length
+            ? ([
+                 tile("answers", String(discussions.length), {
+                    accepted,
+                    helpful: discussions.length - accepted,
+                 }),
+              ] satisfies Stat[])
+            : ([] satisfies Stat[]),
       };
    }, []);
 
@@ -286,16 +223,9 @@ const StatsBand = () => {
             marginBottom: isMobile ? 48 : 64,
          }}
       >
-         {/* Highlights, then consulting impact: the work clients and
-             recruiters are actually assessing comes first. */}
          <StatGroup
             heading={headings.highlights}
             stats={getHighlights()}
-            isMobile={isMobile}
-         />
-         <StatGroup
-            heading={headings.impact}
-            stats={impact}
             isMobile={isMobile}
          />
          <StatGroup
@@ -303,11 +233,13 @@ const StatsBand = () => {
             stats={delivery}
             isMobile={isMobile}
          />
-         <StatGroup
-            heading={headings.open_source}
-            stats={openSource}
-            isMobile={isMobile}
-         />
+         {openSource.length > 0 && (
+            <StatGroup
+               heading={headings.open_source}
+               stats={openSource}
+               isMobile={isMobile}
+            />
+         )}
          {/* Competitive programming closes the band and leads into the
              platform cards further down the section. */}
          <StatGroup

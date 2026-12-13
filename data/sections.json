@@ -96,7 +96,6 @@
          "complete": "Complete"
       },
       "evidence": {
-         "aws": "Published on aws-samples",
          "live": "Live",
          "source": "Open source"
       },
@@ -160,7 +159,6 @@
       "nav": "Focus Areas",
       "title": "Focus Areas",
       "subtitle": "What I work on",
-      "blurb": "Areas I work in, at AWS and in open source",
       "cta": "Ask me about this",
       "cta_label": "Ask about {title}"
    },

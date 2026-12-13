@@ -3,7 +3,6 @@
 /**
  * Refreshes the parts of data/*.json that can be derived from live public APIs:
  *
- *   projects.json  open_source_contributions  status, merged_at, stars (GitHub REST)
  *   projects.json  community_discussions      "accepted" when the user's answer is accepted,
  *                                             plus newly accepted answers (GitHub GraphQL)
  *   projects.json  <group>[].version          active and beta projects: the higher of the
@@ -15,9 +14,6 @@
  *   achievements.json  coding_platform_stats.leetcode  solved, hard, contests, best rating,
  *                                             best rank, badge, top %, solved by difficulty,
  *                                             rating per attended contest (LeetCode GraphQL)
- *   achievements.json  coding_platform_stats.github    contributions, pull requests and longest
- *                                             streak over the last year, top languages
- *                                             (GitHub GraphQL)
  *
  * Writes only when something changed and prints a one-line summary per change.
  * A source that fails (rate limit, LeetCode blocking a CI IP) is skipped, never zeroed.
@@ -44,8 +40,6 @@ const TOKEN = process.env.GITHUB_TOKEN || "";
 const ME = GITHUB_USER.toLowerCase();
 // Own repos and the user's org: Q&A there is self-hosted, not community help.
 const SKIP_DISCUSSION_OWNERS = new Set([ME]);
-const STAR_DRIFT = 0.05;
-const LANGUAGE_DRIFT = 2; // percentage points
 
 const changes = [];
 const note = (msg) => changes.push(msg);
@@ -102,13 +96,6 @@ async function ghGraphql(query, variables) {
    return body.data;
 }
 
-// ---------- open-source PRs ----------
-
-function liveStatus(pr) {
-   if (pr.merged_at) return "merged";
-   return pr.state === "open" ? "open" : "closed";
-}
-
 // ---------- news (data/news.json, newest first) ----------
 
 const news = JSON.parse(readFileSync(NEWS_PATH, "utf8"));
@@ -121,98 +108,6 @@ function addNews(item) {
    );
    news.splice(at === -1 ? news.length : at, 0, item);
    note(`news added: ${item.date} ${item.text.slice(0, 60)}`);
-}
-
-// Same tiers as the seeded history: docs PRs are minor, code into 20K+ star repos is major.
-function prImpact(entry) {
-   if (/\bdoc(s|ument)/i.test(entry.title)) return "minor";
-   return (entry.stars ?? 0) >= 20000 ? "major" : undefined;
-}
-
-function prNews(entry) {
-   const stars =
-      entry.stars >= 1000 ? ` (${Math.round(entry.stars / 1000)}K stars)` : "";
-   const impact = prImpact(entry);
-   return {
-      date: entry.merged_at,
-      type: "oss",
-      text: `Merged into ${entry.repo}${stars}: ${entry.title}`.slice(0, 159),
-      link: entry.url,
-      ...(impact ? { impact } : {}),
-   };
-}
-
-function applyPrState(entry, live, ref) {
-   const status = liveStatus(live);
-   const newlyMerged = status === "merged" && entry.status !== "merged";
-   if (status !== entry.status) note(`PR ${ref}: ${entry.status} -> ${status}`);
-   entry.status = status;
-   if (status !== "merged") return;
-   if (newlyMerged)
-      addNews(prNews({ ...entry, merged_at: live.merged_at.slice(0, 10) }));
-   const mergedAt = live.merged_at.slice(0, 10);
-   if (mergedAt !== entry.merged_at)
-      note(`PR ${ref}: merged_at -> ${mergedAt}`);
-   entry.merged_at = mergedAt;
-}
-
-/** Set one repo's live star count on all of its entries, or on none. */
-function applyStars(entries, stars, repo) {
-   const drift = (entry) =>
-      Math.abs(stars - entry.stars) / Math.max(Number(entry.stars) || 1, 1);
-   // Only move stars by more than 5% so routine drift does not make noisy PRs.
-   const settled = entries.every(
-      (entry) => typeof entry.stars === "number" && drift(entry) <= STAR_DRIFT,
-   );
-   if (settled) return;
-   note(`stars ${repo}: ${entries[0].stars} -> ${stars}`);
-   for (const entry of entries) entry.stars = stars;
-}
-
-async function syncPullRequests(prs) {
-   const parsed = prs
-      .map((entry) => ({
-         entry,
-         m: /github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)/.exec(entry.url || ""),
-      }))
-      .filter((x) => x.m);
-   const repos = [...new Set(parsed.map(({ m }) => `${m[1]}/${m[2]}`))];
-
-   const starsByRepo = new Map(
-      await Promise.all(
-         repos.map(async (repo) => {
-            try {
-               return [repo, (await ghRest(`/repos/${repo}`)).stargazers_count];
-            } catch (err) {
-               warn(`stars ${repo}`, err);
-               return [repo, null];
-            }
-         }),
-      ),
-   );
-
-   await Promise.all(
-      parsed.map(async ({ entry, m }) => {
-         const repo = `${m[1]}/${m[2]}`;
-         try {
-            const live = await ghRest(`/repos/${repo}/pulls/${m[3]}`);
-            applyPrState(entry, live, `${repo}#${m[3]}`);
-         } catch (err) {
-            warn(`PR ${entry.url}`, err);
-         }
-      }),
-   );
-
-   // Stars belong to the repo, not the PR: set them per repo, so one failed
-   // PR fetch cannot leave a repo's entries disagreeing (the validator
-   // rejects that and the week's sync would be lost).
-   for (const repo of repos) {
-      const stars = starsByRepo.get(repo);
-      const entries = parsed
-         .filter(({ m }) => `${m[1]}/${m[2]}` === repo)
-         .map(({ entry }) => entry);
-      if (stars !== null) applyStars(entries, stars, repo);
-   }
 }
 
 // ---------- discussions ----------
@@ -393,109 +288,6 @@ async function syncLeetcode(lc) {
    }
 }
 
-// ---------- GitHub profile stats ----------
-
-// Computed the way the profile README's card computes them
-// (community/github-stats-card-action, github_stats_card.py), so the two
-// surfaces agree: languages by code size across the public, non-fork repos
-// the user owns; contributions, PRs and streaks from the last year's
-// contribution calendar.
-const GH_REPOS = `repositories(ownerAffiliations:OWNER,isFork:false,privacy:PUBLIC,first:100,after:$c){
-  pageInfo { hasNextPage endCursor }
-  nodes { languages(first:10,orderBy:{field:SIZE,direction:DESC}){ edges { size node { name } } } } }`;
-const GH_STATS = `query($u:String!,$c:String){ user(login:$u){ ${GH_REPOS}
-  contributionsCollection { totalPullRequestContributions
-    contributionCalendar { totalContributions weeks { contributionDays { contributionCount } } } } } }`;
-const GH_REPO_PAGE = `query($u:String!,$c:String){ user(login:$u){ ${GH_REPOS} } }`;
-const TOP_LANGUAGES = 6;
-
-async function ownedRepos(page, found = []) {
-   found.push(...page.nodes);
-   if (!page.pageInfo.hasNextPage) return found;
-   const { user } = await ghGraphql(GH_REPO_PAGE, {
-      u: GITHUB_USER,
-      c: page.pageInfo.endCursor,
-   });
-   return ownedRepos(user.repositories, found);
-}
-
-function longestStreak(days) {
-   let longest = 0;
-   let run = 0;
-   for (const count of days) {
-      run = count ? run + 1 : 0;
-      longest = Math.max(longest, run);
-   }
-   return longest;
-}
-
-function topLanguages(repos) {
-   const sizes = new Map();
-   for (const repo of repos) {
-      for (const { size, node } of repo.languages.edges) {
-         sizes.set(node.name, (sizes.get(node.name) ?? 0) + size);
-      }
-   }
-   const total = [...sizes.values()].reduce((a, b) => a + b, 0) || 1;
-   return [...sizes]
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, TOP_LANGUAGES)
-      .map(([name, size]) => ({
-         name,
-         percent: Math.round((size * 1000) / total) / 10,
-      }));
-}
-
-/** Relative move above STAR_DRIFT (5%), or no previous number at all. */
-const drifted = (before, after) =>
-   typeof before !== "number" ||
-   Math.abs(after - before) / Math.max(before, 1) > STAR_DRIFT;
-
-/** Top languages reordered, or any share moved by LANGUAGE_DRIFT points. */
-const languagesMoved = (before = [], after = []) =>
-   before.map((l) => l.name).join() !== after.map((l) => l.name).join() ||
-   after.some(
-      (l, i) =>
-         Math.abs(l.percent - (before[i]?.percent ?? 0)) >= LANGUAGE_DRIFT,
-   );
-
-// Each stat has its own gate, and only a stat that crosses it is written:
-// a streak move must not carry small contribution or PR moves along.
-const GITHUB_GATES = {
-   contributions: drifted,
-   pull_requests: drifted,
-   longest_streak: drifted,
-   languages: languagesMoved,
-};
-
-const movedGithubStats = (gh, fields) =>
-   Object.fromEntries(
-      Object.entries(fields).filter(([k, v]) => GITHUB_GATES[k](gh[k], v)),
-   );
-
-async function syncGithubStats(gh) {
-   try {
-      const { user } = await ghGraphql(GH_STATS, { u: GITHUB_USER, c: null });
-      const cc = user.contributionsCollection;
-      const days = cc.contributionCalendar.weeks.flatMap((w) =>
-         w.contributionDays.map((d) => d.contributionCount),
-      );
-      const fields = {
-         contributions: cc.contributionCalendar.totalContributions,
-         pull_requests: cc.totalPullRequestContributions,
-         longest_streak: longestStreak(days),
-         languages: topLanguages(await ownedRepos(user.repositories)),
-      };
-      // Contributions tick up daily; like stars, only a real move rewrites the
-      // card, so most weeks open no PR. The date moves only with the numbers.
-      if (applyFields(gh, movedGithubStats(gh, fields), "github")) {
-         gh.fetched = new Date().toISOString().slice(0, 10);
-      }
-   } catch (err) {
-      warn("GitHub stats", err);
-   }
-}
-
 // ---------- project versions ----------
 
 const SEMVER = /^v?(\d+)\.(\d+)\.(\d+)$/i;
@@ -629,7 +421,6 @@ const projects = JSON.parse(readFileSync(PROJECTS_PATH, "utf8"));
 const achievements = JSON.parse(readFileSync(ACHIEVEMENTS_PATH, "utf8"));
 const before = JSON.stringify([projects, achievements, news]);
 
-await syncPullRequests(projects.open_source_contributions || []);
 await refreshKnownDiscussions(projects.community_discussions || []);
 await addNewAcceptedDiscussions(projects.community_discussions || []);
 await syncProjectVersions(
@@ -642,9 +433,6 @@ await syncProjectVersions(
 );
 if (achievements.coding_platform_stats?.leetcode) {
    await syncLeetcode(achievements.coding_platform_stats.leetcode);
-}
-if (achievements.coding_platform_stats?.github) {
-   await syncGithubStats(achievements.coding_platform_stats.github);
 }
 
 if (JSON.stringify([projects, achievements, news]) === before) {

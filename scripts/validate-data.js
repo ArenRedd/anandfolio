@@ -283,23 +283,6 @@ if (requireRecord(personal, "data/personal.json")) {
          requireString(value, `personal.about.${key}`);
       }
    }
-   if (requireRecord(personal.impact, "personal.impact")) {
-      for (const field of ["clients_served", "clients_note", "years_at_aws"]) {
-         requireString(personal.impact[field], `personal.impact.${field}`);
-      }
-   }
-   // Machine-view labels for impact keys that read badly alone.
-   if (personal.impact_labels !== undefined) {
-      requireStringRecord(personal.impact_labels, "personal.impact_labels");
-      for (const key of Object.keys(personal.impact_labels ?? {})) {
-         if (!(key in (personal.impact ?? {}))) {
-            fail(
-               `personal.impact_labels.${key}`,
-               "is not a personal.impact key",
-            );
-         }
-      }
-   }
    if (requireRecord(personal.site, "personal.site")) {
       requireStringArray(personal.site.tech_stack, "personal.site.tech_stack");
    }
@@ -308,41 +291,23 @@ if (requireRecord(personal, "data/personal.json")) {
 // Stats band copy (personal.stats): a heading per group and a label per
 // derived tile. Notes are templates; each may only name the placeholders
 // StatsBand.tsx fills for that tile.
-const STATS_GROUPS = [
-   "highlights",
-   "impact",
-   "delivery",
-   "open_source",
-   "competitive",
-];
+const STATS_GROUPS = ["highlights", "delivery", "open_source", "competitive"];
 const STATS_TILE_PLACEHOLDERS = {
-   clients_served: [],
-   years_at_aws: [],
    speaker_certs: [],
-   talks: [],
    projects: ["featured"],
    certifications: [],
    badges: [],
    podium: ["first", "second", "third"],
-   merged_prs: ["repos", "count"],
-   stars: [],
-   repos: ["big"],
    answers: ["accepted", "helpful"],
    leetcode_rating: ["badge", "top"],
    problems_solved: ["leetcode", "gfg"],
    contests: ["rank"],
    hard_solved: [],
 };
-const MERGED_PRS_NOTES = ["note_coauthored_one", "note_coauthored_many"];
 
 const checkStatTile = (copy, key, path) => {
    if (!requireRecord(copy, path)) return;
    requireString(copy.label, `${path}.label`);
-   if (key === "merged_prs") {
-      for (const field of MERGED_PRS_NOTES) {
-         requireString(copy[field], `${path}.${field}`);
-      }
-   }
    for (const [field, note] of Object.entries(copy)) {
       if (field.startsWith("note")) {
          requireTemplate(
@@ -359,12 +324,6 @@ const checkStatTile = (copy, key, path) => {
 const PLATFORM_COPY = {
    github: {
       label: [],
-      contributions: [],
-      pull_requests: [],
-      longest_streak: [],
-      streak_value: ["days"],
-      updated: ["date"],
-      languages: [],
       profile_label: ["username"],
       // The contribution heatmap (src/pages/stats/calendarData.ts).
       calendar: {
@@ -503,7 +462,7 @@ const SECTION_EXTRAS = {
       },
       card: { spotlight: [], evidence_label: [] },
       project_status: { active: [], beta: [], complete: [] },
-      evidence: { aws: [], live: [], source: [] },
+      evidence: { live: [], source: [] },
       open_source: {
          merged: [],
          open: [],
@@ -672,7 +631,6 @@ const UI_COPY = {
    },
    footer: {
       copyright: ["year", "name"],
-      disclaimer: [],
       site: [],
       site_label: [],
       social: [],
@@ -1142,10 +1100,6 @@ if (requireRecord(projects, "projects")) {
 // count a value must equal, derived the way the profile README derives it,
 // so the tile cannot drift from the entries behind it.
 const HIGHLIGHT_COUNTS = {
-   aws_samples: () =>
-      String(
-         allProjects.filter((p) => p?.organization === "aws-samples").length,
-      ),
    tfc_ambassador: () => {
       const titles = (experience?.professional_experience ?? []).flatMap(
          (job) => (job?.internal_achievements ?? []).map((a) => a?.title),
