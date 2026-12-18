@@ -127,7 +127,8 @@
          "demos": {
             "1": "Detection Console",
             "4": "Traffic Shift & Cutover",
-            "10": "Event-Driven Pipeline"
+            "10": "Event-Driven Pipeline",
+            "14": "Launch Demo Video"
          }
       }
    },

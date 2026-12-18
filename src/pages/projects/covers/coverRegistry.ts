@@ -22,6 +22,7 @@ const BrainScene = lazy(() => import("./BrainScene"));
 const LedgerScene = lazy(() => import("./LedgerScene"));
 const PortfolioScene = lazy(() => import("./PortfolioScene"));
 const AgentCoreScene = lazy(() => import("./AgentCoreScene"));
+const WebAppScene = lazy(() => import("./WebAppScene"));
 
 type ProjectCover = {
    kind: "scene";
@@ -43,6 +44,7 @@ const COVER_BY_ID: Record<number, ProjectCover> = {
    6: { kind: "scene", Scene: GateScene }, // Enterprise Secure Company Network Architecture
    12: { kind: "scene", Scene: AgentCoreScene }, // K3s AI Agent Platform
    13: { kind: "scene", Scene: BrainScene }, // AI Web Page Summarizer
+   14: { kind: "scene", Scene: WebAppScene, variant: "social" }, // IncubaHub — AI Council Control Room
 
    // Community: Autonomous Agents & Research Blog
    7: { kind: "scene", Scene: BrainScene }, // Hermes Agent Expert Knowledge Skill

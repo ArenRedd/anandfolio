@@ -296,6 +296,44 @@
          },
          "github": "https://github.com/ArenRedd/ai-web-summarizer",
          "live": "https://summarize.anandram.me"
+      },
+      {
+         "id": 14,
+         "title": "IncubaHub — AI Council Control Room",
+         "description": "AI-powered social control room for college Incubation & Innovation Councils featuring role-enforced approvals, NVIDIA NIM fact-checked post generation, smart scheduling with India holiday overlays, private signed storage, and an autonomous Nod 3-day trend safety net.",
+         "date": "December 2026",
+         "status": "complete",
+         "tools_tech": [
+            "React 19",
+            "TanStack Start",
+            "Supabase",
+            "PostgreSQL RLS",
+            "Cloudflare Workers",
+            "NVIDIA NIM",
+            "Zod",
+            "Tailwind CSS",
+            "OpenAPI"
+         ],
+         "features": [
+            "Invite-only Supabase Auth with TOTP MFA and security-definer RBAC roles (staff, manager, admin) enforced via PostgreSQL RLS policies",
+            "Server-side NVIDIA NIM post generator validating structured LinkedIn, Instagram, and X variants against event facts and brand kit rules",
+            "Compliance guardrail engine (FCT-001, APR-002, BRD-003) tracking real pass rates with mandatory written override reasons in audit_log",
+            "Manager Kanban approvals, drag-and-drop week/month calendar with 24h-cached India public holidays, and cron-triggered publishing driver",
+            "Scoped /api/agent endpoints (SHA-256 bearer tokens, 5 drafts/day cap, URL dedup) enabling Nod to suggest trends without self-approval, plus QR short links and CSV-to-PDF ZIP certificates"
+         ],
+         "case_study": {
+            "problem": "Student innovation councils often publish inconsistent or unverified event announcements manually and go silent during busy exam weeks without a structured approval pipeline.",
+            "built": "Architected a full-stack TanStack Start + Cloudflare Workers control room backed by Supabase Auth/RLS, server-side LLM drafting, audit logging, and an external Nod trend-fallback API.",
+            "decisions": [
+               "Enforced manager-only approval and publishing strictly in PostgreSQL RLS and server functions so staff or external agent tokens can never bypass review",
+               "Verified every generated caption against supplied event numbers and brand kit banned words before persisting drafts",
+               "Stored posters, brand logos, and batch PDF certificate ZIPs in private Supabase Storage buckets accessed exclusively via short-lived signed URLs",
+               "Secured Nod agent automation with one-time SHA-256 hashed bearer tokens, HTTPS source URL deduplication, and OpenAPI documentation"
+            ],
+            "outcome": "Deployed to production on Cloudflare Workers at incubahub.incubahub.workers.dev with full RLS role verification tests passing (83/83) and integrated live with Nod."
+         },
+         "github": "https://github.com/ArenRedd/incubahub",
+         "live": "https://incubahub.incubahub.workers.dev"
       }
    ],
    "collaborative_projects": [],

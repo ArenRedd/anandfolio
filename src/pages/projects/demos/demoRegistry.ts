@@ -17,6 +17,7 @@ interface ProjectDemo {
 const PipelineBeams = lazy(() => import("./PipelineBeams"));
 const TerminalDemo = lazy(() => import("./TerminalDemo"));
 const BlueGreenCompare = lazy(() => import("./BlueGreenCompare"));
+const IncubaLaunchDemo = lazy(() => import("./IncubaLaunchDemo"));
 
 /** Case-study demo per project id (ids from data/projects.json). Each label
  *  is projects.modal.demos in data/sections.json, keyed by the same id;
@@ -25,6 +26,7 @@ const DEMO_BY_ID: Record<number, ComponentType<ProjectDemoProps>> = {
    1: TerminalDemo, // AI Threat Detection
    4: BlueGreenCompare, // Advanced Blue-Green Deployments
    10: PipelineBeams, // Serverless Data Lake Architecture
+   14: IncubaLaunchDemo, // IncubaHub AI Control Room Launch Demo
 };
 
 const DEMO_LABELS = getSectionCopy("projects").modal.demos;
