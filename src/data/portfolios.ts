@@ -82,6 +82,16 @@ export const portfolios: PortfolioVersion[] = [
       key: "6",
       transition: "terminal",
    },
+   {
+      id: "ink",
+      name: "Ink",
+      desc: "Fountain-pen script",
+      url: "https://ink.anandram.me",
+      accent: "#2343c4",
+      icon: "feather",
+      shot: "/portfolio-shots/ink.png",
+      key: "7",
+   },
 ];
 
 const normalizeHost = (host: string): string =>

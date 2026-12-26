@@ -1,5 +1,6 @@
 import {
    Clapperboard,
+   Feather,
    Globe,
    IdCard,
    Orbit,
@@ -16,6 +17,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
    "id-card": IdCard,
    clapperboard: Clapperboard,
    shield: Shield,
+   feather: Feather,
 };
 
 interface PortfolioIconProps {
