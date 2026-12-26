@@ -20,3 +20,4 @@ overrides:
    source-map-js: ">=1.2.2"
    zod: "^4.6.6"
    cross-spawn: ">=7.1.1 <8"
+   parse5: ">=8.1.1 <9"
