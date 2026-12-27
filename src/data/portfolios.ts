@@ -92,6 +92,16 @@ export const portfolios: PortfolioVersion[] = [
       shot: "/portfolio-shots/ink.png",
       key: "7",
    },
+   {
+      id: "village",
+      name: "Village",
+      desc: "3D cloud village",
+      url: "https://village.anandram.me",
+      accent: "#4f6b2e",
+      icon: "trees",
+      shot: "/portfolio-shots/village.png",
+      key: "8",
+   },
 ];
 
 const normalizeHost = (host: string): string =>

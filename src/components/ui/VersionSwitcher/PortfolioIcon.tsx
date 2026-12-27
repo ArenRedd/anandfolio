@@ -7,6 +7,7 @@ import {
    Shield,
    Sparkles,
    Terminal,
+   Trees,
    type LucideIcon,
 } from "lucide-react";
 
@@ -18,6 +19,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
    clapperboard: Clapperboard,
    shield: Shield,
    feather: Feather,
+   trees: Trees,
 };
 
 interface PortfolioIconProps {

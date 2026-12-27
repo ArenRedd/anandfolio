@@ -46,10 +46,12 @@ describe("portfolio version switcher", () => {
       expect(getCurrentPortfolio("nvim.anandram.me")?.id).toBe("nvim");
       expect(getCurrentPortfolio("dossier.anandram.me")?.id).toBe("dossier");
       expect(getCurrentPortfolio("ink.anandram.me")?.id).toBe("ink");
+      expect(getCurrentPortfolio("village.anandram.me")?.id).toBe("village");
       expect(getCurrentPortfolio("localhost")).toBeUndefined();
       expect(getPortfolioByUrl("https://space.anandram.me")?.id).toBe("space");
       expect(getPortfolioByKey("6")?.id).toBe("nvim");
       expect(getPortfolioByKey("7")?.id).toBe("ink");
+      expect(getPortfolioByKey("8")?.id).toBe("village");
    });
 
    it("renders dropdown rows from the registry with accessible menu semantics", async () => {
