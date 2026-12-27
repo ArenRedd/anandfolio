@@ -262,7 +262,7 @@ The **Versions** switcher (nav dropdown, mobile sheet, Ctrl+K palette entries, a
    desc: "Short tagline",
    url: "https://example.anandram.me",
    accent: "#3b82f6",
-   icon: "sparkles", // sparkles | terminal | orbit | id-card | clapperboard | shield | feather | trees
+   icon: "sparkles", // sparkles | terminal | orbit | id-card | clapperboard | shield | feather | trees | box
    shot: "/portfolio-shots/example.png",
    key: "9", // shortcut key "1"-"9"
 }
