@@ -71,11 +71,11 @@ describe("portfolio version switcher", () => {
       expect(trigger.getAttribute("aria-expanded")).toBe("true");
       expect(screen.getByText("SWITCH VERSION")).toBeTruthy();
 
+      const items = screen.getAllByRole("menuitem");
       for (const p of portfolios) {
-         const link = screen.getByRole("menuitem", {
-            name: new RegExp(p.name),
-         });
-         expect(link.getAttribute("href")).toBe(p.url);
+         const link = items.find((el) => el.getAttribute("href") === p.url);
+         expect(link).toBeTruthy();
+         expect(link?.textContent).toContain(p.name);
       }
 
       if (portfolios.length >= 4) {
